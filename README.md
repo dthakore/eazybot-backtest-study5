@@ -18,7 +18,8 @@ First strategy: **Sudden jump short** (Study 5). See `knowledge/jump_short.md`.
 data/candles/<SYMBOL>.parquet   columns: open_time (ms UTC), open, high, low, close, volume
 data/funding/<SYMBOL>.parquet   columns: funding_time (ms UTC), rate
 ```
-`extract_sample.py` (sent separately) builds this layout from the laptop folder.
+Build it from monthly klines files with:
+`python scripts/build_data.py --src pump_folder/binance_5m --funding pump_folder/funding_rates.parquet pump_folder/funding_rates_2021_2023.parquet --out data --coins ASTR CYBER CYS`
 
 ## Run locally
 ```
