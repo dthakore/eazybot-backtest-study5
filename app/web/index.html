@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EazyBot Strategy Helper (research)</title>
+<style>
+:root{--ink:#14202b;--mut:#5d6b78;--line:#dfe5ea;--bg:#f6f8fa;--acc:#0b6b5c}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:14px 18px;background:#fff;border-bottom:1px solid var(--line)}
+h1{font-size:18px;margin:0}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{max-width:760px;margin:0 auto;padding:16px}
+#log{display:flex;flex-direction:column;gap:10px;min-height:50vh}
+.m{padding:10px 14px;border-radius:12px;white-space:pre-wrap;max-width:92%}
+.u{align-self:flex-end;background:var(--acc);color:#fff}.a{align-self:flex-start;background:#fff;border:1px solid var(--line)}
+.e{align-self:flex-start;background:#fdecea;border:1px solid #f3b8b0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font:inherit;font-size:14px}
+form{display:flex;gap:8px;margin-top:12px}input{flex:1;padding:11px;border:1px solid var(--line);border-radius:10px;font:inherit}
+button.send{padding:0 18px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:inherit;cursor:pointer}
+button:disabled{opacity:.5}.note{color:var(--mut);font-size:12px;margin-top:14px}
+.runs a{font-size:13px;margin-right:10px}
+</style></head><body>
+<header><h1>EazyBot Strategy Helper</h1><p>Research tool. Runs backtests on stored history. Not advice, not a forecast.</p></header>
+<main>
+<div id="log"><div class="m a">Hi. I can run the Sudden jump short strategy on stored 5-minute candles and explain the result. Try one of these, or ask your own.</div></div>
+<div class="chips" id="chips"></div>
+<form id="f"><input id="t" maxlength="1000" placeholder="Ask about a strategy or run a backtest" autocomplete="off"><button class="send" id="b">Send</button></form>
+<p class="note">Results use stored history only, with no slippage. The strategy settings were tuned on the same history they are tested on.</p>
+</main>
+<script>
+const log=document.getElementById('log'),t=document.getElementById('t'),b=document.getElementById('b');
+let sid=null;
+function add(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;log.appendChild(d);d.scrollIntoView({block:'end'});return d}
+function runs(ids){if(!ids||!ids.length)return;const d=document.createElement('div');d.className='runs';
+ ids.forEach(id=>{const a=document.createElement('a');a.href='/api/run/'+encodeURIComponent(id);a.target='_blank';a.rel='noopener';a.textContent='Full result '+id;d.appendChild(a)});log.appendChild(d)}
+async function send(msg){if(!msg.trim())return;add('u',msg);t.value='';b.disabled=true;const w=add('a','Working...');
+ try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,session_id:sid})});
+  const j=await r.json();w.remove();
+  if(!r.ok){add('e',j.detail||'Something went wrong.')}else{sid=j.session_id;add('a',j.reply);runs(j.run_ids)}
+ }catch(e){w.remove();add('e','Could not reach the server.')}b.disabled=false;t.focus()}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();send(t.value)};
+['What data do you have?','Explain the strategy simply','Run it on all coins with defaults','Compare a 10% and a 15% profit level'].forEach(q=>{
+ const c=document.createElement('button');c.type='button';c.textContent=q;c.onclick=()=>send(q);document.getElementById('chips').appendChild(c)});
+</script></body></html>
